@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Minerva Plan">
+<meta name="theme-color" content="#F5F5FA">
+<title>Minerva Plan — まさ専用英語学習OS</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: #F5F5FA; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', sans-serif; color: #1a1a2e; overscroll-behavior: none; }
+  #root { min-height: 100vh; min-height: -webkit-fill-available; }
+  button { -webkit-appearance: none; font-family: inherit; }
+  ::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const { useState, useEffect } = React;
+const h = React.createElement;
+
+/* ============ PALETTE ============ */
+const P = {
+  bg: "#F5F5FA",
+  card: "#FFFFFF",
+  cardBorder: "#E8E8F0",
+  text: "#1a1a2e",
+  textSub: "#6b6b80",
+  textMuted: "#aaaabc",
+  phase1: "#5B52D4",
+  phase2: "#0F8C63",
+  phase3: "#C94E26",
+  math: "#0077CC",
+  navBg: "#FFFFFF",
+  navBorder: "#E8E8F0",
+};
+
+/* ============ DATA ============ */
+const PHASES = [
+  {
+    id: 1, name: "Phase 1", period: "6月〜8月（12週間）", title: "英語の土台再構築",
+    accent: P.phase1,
+    goal: "なんちゃってイングリッシュの骨格（文法）を入れ直し、自分の文脈の語彙を360語積む",
+    blocks: [
+      {
+        id: "A", label: "ブロックA（45分・毎日固定）", sublabel: "書いて直す", accent: P.phase1,
+        items: [
+          "毎日100〜150語の英文を書く（テーマ：自分のビジネス／秋田／今日考えたこと）",
+          "書いた直後に自分でその月のフォーカス文法をチェック",
+          "翌日、前日の文章を音読してから今日の分を書く",
+          "月別フォーカス：6月=冠詞、7月=時制（完了形と過去形）、8月=接続詞",
+        ],
+      },
+      {
+        id: "B", label: "ブロックB（45分・曜日ローテ）", sublabel: "インプット", accent: "#8B85E0",
+        items: [
+          "月水金：BBC記事15分＋知らない単語3つを自分の文脈で例文化",
+          "火木：Part2トピックで2分間独り言スピーキング→録音→聞き直す",
+          "土日：週の文章を見直し「先週の自分より良いか」確認",
+        ],
+      },
+    ],
+  },
+  {
+    id: 2, name: "Phase 2", period: "9月〜10月（8週間）", title: "Challenges脳の構築",
+    accent: P.phase2,
+    goal: "時間制限の中、英語で初見の論理問題を解き考えを明確に伝える力を作る",
+    blocks: [
+      {
+        id: "A", label: "ブロックA（45分）", sublabel: "論理トレーニング", accent: P.phase2,
+        items: [
+          "論理パズル・数列・図形推理（英語問題文）を毎日3問、タイマー必須",
+          "グラフや表を見て「何が言えるか」を英語で60秒以内に口頭で答える",
+          "短い文章を読んで「筆者の主張の弱点」を英語一文で指摘する",
+          "【数学追加】Khan Academy（英語設定）統計・データ解釈を週2回30分",
+        ],
+      },
+      {
+        id: "B", label: "ブロックB（45分）", sublabel: "創造型英作文", accent: "#3daa7f",
+        items: [
+          "「もし〜だったらどうする？」型テーマで150語書く",
+          "冠詞・時制・接続詞のPhase 1フォーカスを維持してセルフチェック",
+          "週1回、過去の自分の文章と比較して成長を確認",
+        ],
+      },
+    ],
+  },
+  {
+    id: 3, name: "Phase 3", period: "11月〜1月（8週間）", title: "出願の完成",
+    accent: P.phase3,
+    goal: "Accomplishmentsを英語で磨き上げ、Challenges本番に最高の状態で挑む",
+    blocks: [
+      {
+        id: "A", label: "ブロックA", sublabel: "出願書類", accent: P.phase3,
+        items: [
+          "Accomplishmentsの記述を英語でドラフト→推敲",
+          "「秋田×高校生CEO×SNS運用代行の売上実績」を一本線で構成",
+          "信頼できる人（教師・メンター）にレビューを依頼",
+        ],
+      },
+      {
+        id: "B", label: "ブロックB", sublabel: "本番シミュレーション", accent: "#E07858",
+        items: [
+          "週1回、模擬Challenge形式の通し練習（タイマー必須）",
+          "PrepScholarまたはミネルバ公式ウェビナーで模擬受験（本番一度きりのための投資）",
+          "本番は体調・回線・環境が完璧な日に挑む。深夜・疲労時は絶対禁止",
+        ],
+      },
+    ],
+  },
+];
+
+const GRAMMAR_METHODS = [
+  { title: "British Council — learnenglish.britishcouncil.org", desc: "無料の文法解説サイト。自分が書いた文のパターンと照合し「なぜそうなるか」を調べる。答え合わせではなく調査が目的。" },
+  { title: "Cambridge Dictionary — Grammar セクション", desc: "冠詞・時制・接続詞の用法を英英で確認。「なぜaじゃなくtheか」を一個ずつ調べて手書きメモに残す。" },
+  { title: "AIの正しい使い方（週1回のみ）", desc: "「この文のどこが不自然か」ではなく「この文法規則の例文を10個見せてくれ」と使う。添削は不可、パターン収集は可。" },
+];
+
+const RESOURCES = [
+  {
+    cat: "多読・リーディング", accent: P.phase1,
+    items: [
+      ["BBC News / BBC Learning English", "毎日15分の多読素材。6 Minute Englishは音声付きで一石二鳥"],
+      ["The Economist（espresso版でも可）", "Band7以上の語彙と論理構造のインプット源。わからなくても読み続ける"],
+      ["IELTS公式サンプル（ielts.org）", "Band7+の模範解答から毎日3単語を自分の文脈で例文化"],
+    ],
+  },
+  {
+    cat: "数学・定量的推論", accent: P.math,
+    items: [
+      ["Khan Academy（英語設定）統計・データ解釈セクション", "週2回30分。計算力ではなく「このデータは何を意味するか」の解釈力に絞る"],
+      ["GMAT Data Sufficiency 無料サンプル", "英語×数的推論×時間制限の三条件が揃う。Phase 2から導入"],
+    ],
+  },
+  {
+    cat: "Challenges対策（論理）", accent: P.phase2,
+    items: [
+      ["LSAT Logic Games / GMAT Critical Reasoning（無料サンプル）", "英語×論理×時間制限の3条件が揃う素材。問題文は必ず英語で読む"],
+      ["TED Talks", "主張→根拠の構造を盗む。スクリプト付きで視聴"],
+    ],
+  },
+  {
+    cat: "スピーキング", accent: P.phase3,
+    items: [
+      ["iPhoneのボイスメモ", "2分独り言録音→聞き直し。これだけで十分"],
+      ["IELTS Speaking Part2 トピックリスト（検索で無料入手）", "ネタ切れ防止。毎週1テーマ選んで準備"],
+    ],
+  },
+];
+
+const RULES = [
+  ["数字一個だけ記録", "「今日やったか」のチェックのみ。日記も反省も不要"],
+  ["15分ルール", "飽きたら45分→15分に減らせ。ゼロにはするな。ゼロの週が一回あると計画が死ぬ"],
+  ["48時間ルール", "新しい勉強法を見つけても48時間寝かせる。飛びつくな"],
+];
+
+const DAY_LABELS = ["月","火","水","木","金","土","日"];
+const TOTAL_WEEKS = 28;
+const STORE_KEY = "minerva_plan_masa_v2";
+
+function load() { try { const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : {}; } catch { return {}; } }
+function save(d) { try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch {} }
+
+function phaseForWeek(w) {
+  if (w <= 12) return PHASES[0];
+  if (w <= 20) return PHASES[1];
+  return PHASES[2];
+}
+
+/* ============ COMPONENTS ============ */
+
+function Card({ children, style = {}, accent }) {
+  return h("div", {
+    style: {
+      background: P.card,
+      border: `1px solid ${accent ? accent + "44" : P.cardBorder}`,
+      borderRadius: 16,
+      padding: "14px 16px",
+      ...style,
+    }
+  }, children);
+}
+
+function Tag({ text, accent }) {
+  return h("span", {
+    style: {
+      fontSize: 10, fontWeight: 600, letterSpacing: "0.08em",
+      padding: "3px 8px", borderRadius: 20,
+      background: accent + "18", color: accent,
+      textTransform: "uppercase",
+    }
+  }, text);
+}
+
+/* ============ APP ============ */
+function App() {
+  const [tab, setTab] = useState("today");
+  const [checks, setChecks] = useState({});
+  const [week, setWeekState] = useState(1);
+  const [openPhase, setOpenPhase] = useState(1);
+  const [openGrammar, setOpenGrammar] = useState(false);
+
+  useEffect(() => {
+    const s = load();
+    if (s.checks) setChecks(s.checks);
+    if (s.week) setWeekState(s.week);
+  }, []);
+
+  function persist(c, w) { save({ checks: c, week: w }); }
+  function setWeek(w) { setWeekState(w); persist(checks, w); }
+  function toggle(key) {
+    const n = { ...checks, [key]: !checks[key] };
+    setChecks(n); persist(n, week);
+  }
+
+  const phase = phaseForWeek(week);
+
+  function weekDone(w) {
+    let d = 0;
+    for (let i = 0; i < 7; i++) {
+      if (checks[`A_${w}_${i}`]) d++;
+      if (checks[`B_${w}_${i}`]) d++;
+    }
+    return d;
+  }
+  function totalDone() {
+    let d = 0;
+    for (let w = 1; w <= TOTAL_WEEKS; w++) d += weekDone(w);
+    return d;
+  }
+  function streak() {
+    let s = 0;
+    for (let w = week; w >= 1; w--) {
+      for (let i = 6; i >= 0; i--) {
+        if (checks[`A_${w}_${i}`] || checks[`B_${w}_${i}`]) s++;
+        else if (s > 0) return s;
+      }
+    }
+    return s;
+  }
+
+  const tabs = [["today","今日"],["plan","プラン"],["track","記録"],["res","ツール"]];
+  const ac = phase.accent;
+
+  return h("div", {
+    style: { background: P.bg, minHeight: "100vh", paddingTop: 56, paddingBottom: 88, paddingLeft: 16, paddingRight: 16 }
+  },
+
+    /* Header */
+    h("div", { style: { marginBottom: 20 } },
+      h("div", { style: { fontSize: 10, letterSpacing: "0.12em", color: P.textMuted, textTransform: "uppercase", marginBottom: 4 } }, "MINERVA PLAN — まさ専用"),
+      h("div", { style: { fontSize: 24, fontWeight: 700, letterSpacing: "-0.5px", color: P.text } }, "逆転合格への28週間"),
+      h("div", { style: { marginTop: 8 } }, h(Tag, { text: phase.name + " · " + phase.title, accent: ac }))
+    ),
+
+    /* ===== TODAY ===== */
+    tab === "today" && h("div", null,
+
+      /* Week nav */
+      h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 14 } },
+        h("button", {
+          onClick: () => setWeek(Math.max(1, week - 1)),
+          style: { width: 40, height: 40, borderRadius: 12, border: `1px solid ${P.cardBorder}`, background: P.card, color: P.textSub, fontSize: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }
+        }, "‹"),
+        h("div", { style: { flex: 1, textAlign: "center" } },
+          h("div", { style: { fontSize: 15, fontWeight: 600, color: ac } }, "Week " + week + " / " + TOTAL_WEEKS),
+          h("div", { style: { fontSize: 11, color: P.textMuted, marginTop: 2 } }, phase.period)
+        ),
+        h("button", {
+          onClick: () => setWeek(Math.min(TOTAL_WEEKS, week + 1)),
+          style: { width: 40, height: 40, borderRadius: 12, border: `1px solid ${P.cardBorder}`, background: P.card, color: P.textSub, fontSize: 18, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }
+        }, "›")
+      ),
+
+      /* Stats */
+      h("div", { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 } },
+        h(Card, { style: { textAlign: "center" }, accent: ac },
+          h("div", { style: { fontSize: 11, color: P.textMuted, marginBottom: 4 } }, "🔥 連続日数"),
+          h("div", { style: { fontSize: 30, fontWeight: 700, color: ac } }, streak())
+        ),
+        h(Card, { style: { textAlign: "center" } },
+          h("div", { style: { fontSize: 11, color: P.textMuted, marginBottom: 4 } }, "📊 累計セッション"),
+          h("div", { style: { fontSize: 30, fontWeight: 700, color: P.text } }, totalDone())
+        )
+      ),
+
+      /* Blocks */
+      phase.blocks.map(block =>
+        h(Card, { key: block.id, accent: block.accent, style: { marginBottom: 12 } },
+          h("div", { style: { marginBottom: 12 } },
+            h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 4 } },
+              h(Tag, { text: block.id, accent: block.accent }),
+              h("div", { style: { fontSize: 13, fontWeight: 600, color: P.text } }, block.label)
+            ),
+            h("div", { style: { fontSize: 11, color: block.accent, marginBottom: 8 } }, block.sublabel)
+          ),
+          h("div", { style: { marginBottom: 14 } },
+            block.items.map((t, i) =>
+              h("div", { key: i, style: { display: "flex", gap: 8, marginBottom: 6 } },
+                h("div", { style: { width: 5, height: 5, borderRadius: "50%", background: block.accent, marginTop: 7, flexShrink: 0 } }),
+                h("div", { style: { fontSize: 12.5, color: P.textSub, lineHeight: 1.7 } }, t)
+              )
+            )
+          ),
+          h("div", { style: { fontSize: 10, letterSpacing: "0.08em", color: P.textMuted, textTransform: "uppercase", marginBottom: 8 } }, "完了チェック"),
+          h("div", { style: { display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 6 } },
+            DAY_LABELS.map((d, i) => {
+              const k = `${block.id}_${week}_${i}`, on = !!checks[k];
+              return h("button", {
+                key: i, onClick: () => toggle(k),
+                style: {
+                  aspectRatio: "1", borderRadius: 10,
+                  border: `1.5px solid ${on ? block.accent : P.cardBorder}`,
+                  background: on ? block.accent : P.bg,
+                  color: on ? "#fff" : P.textMuted,
+                  fontSize: 12, fontWeight: on ? 600 : 400,
+                  cursor: "pointer",
+                }
+              }, on ? "✓" : d);
+            })
+          )
+        )
+      ),
+
+      /* Rules */
+      h(Card, { style: { background: "#FFFBF5", border: "1px solid #FFE4CC" } },
+        h("div", { style: { fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: "#C97A26", textTransform: "uppercase", marginBottom: 10 } }, "⚡ 三日坊主対策"),
+        RULES.map(([t, d], i) =>
+          h("div", { key: i, style: { marginBottom: i < RULES.length - 1 ? 10 : 0 } },
+            h("div", { style: { fontSize: 13, fontWeight: 600, color: P.text } }, t),
+            h("div", { style: { fontSize: 11.5, color: P.textSub, lineHeight: 1.6, marginTop: 2 } }, d)
+          )
+        )
+      )
+    ),
+
+    /* ===== PLAN ===== */
+    tab === "plan" && h("div", null,
+
+      h(Card, { style: { marginBottom: 14, background: "#F0EEFF", border: "1px solid #C5C0F0" } },
+        h("div", { style: { fontSize: 10, fontWeight: 700, color: P.phase1, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 8 } }, "戦略方程式"),
+        h("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 10 } },
+          [["Accomplishments", "40%", P.phase1], ["Challenges", "40%", P.phase2], ["学業", "20%", P.phase3]].map(([l, p, c]) =>
+            h("div", { key: l, style: { background: "#fff", border: `1px solid ${c}44`, borderRadius: 10, padding: "6px 12px", textAlign: "center", flex: 1 } },
+              h("div", { style: { fontSize: 11, color: P.textMuted } }, l),
+              h("div", { style: { fontSize: 18, fontWeight: 700, color: c } }, p)
+            )
+          )
+        ),
+        h("div", { style: { fontSize: 12, color: P.textSub, lineHeight: 1.7 } },
+          "学業（評定上位）は既に取れている。維持だけでいい。7ヶ月は「実績の完遂」と「英語で考える脳」に全振り。SNS運用代行の売上がそのままAccomplishmentsの最強の1行になる。")
+      ),
+
+      PHASES.map(p =>
+        h(Card, { key: p.id, accent: openPhase === p.id ? p.accent : null, style: { marginBottom: 12 } },
+          h("div", {
+            onClick: () => setOpenPhase(openPhase === p.id ? 0 : p.id),
+            style: { cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }
+          },
+            h("div", null,
+              h(Tag, { text: p.name + " · " + p.period, accent: p.accent }),
+              h("div", { style: { fontSize: 15, fontWeight: 600, color: P.text, marginTop: 6 } }, p.title)
+            ),
+            h("div", { style: { width: 28, height: 28, borderRadius: 8, background: openPhase === p.id ? p.accent + "18" : P.bg, display: "flex", alignItems: "center", justifyContent: "center", color: openPhase === p.id ? p.accent : P.textMuted, fontSize: 16, fontWeight: 600 } },
+              openPhase === p.id ? "−" : "+")
+          ),
+          openPhase === p.id && h("div", { style: { marginTop: 14 } },
+            h("div", { style: { background: p.accent + "10", borderRadius: 10, padding: "10px 12px", marginBottom: 14 } },
+              h("div", { style: { fontSize: 11, fontWeight: 700, color: p.accent, marginBottom: 4 } }, "🎯 ゴール"),
+              h("div", { style: { fontSize: 12, color: P.textSub, lineHeight: 1.7 } }, p.goal)
+            ),
+            p.blocks.map(b =>
+              h("div", { key: b.id, style: { marginBottom: 14 } },
+                h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 8 } },
+                  h(Tag, { text: b.id, accent: b.accent }),
+                  h("div", { style: { fontSize: 13, fontWeight: 600, color: P.text } }, b.label),
+                ),
+                b.items.map((t, i) =>
+                  h("div", { key: i, style: { display: "flex", gap: 8, marginBottom: 6 } },
+                    h("div", { style: { width: 5, height: 5, borderRadius: "50%", background: b.accent, marginTop: 7, flexShrink: 0 } }),
+                    h("div", { style: { fontSize: 12, color: P.textSub, lineHeight: 1.7 } }, t)
+                  )
+                )
+              )
+            )
+          )
+        )
+      ),
+
+      /* Grammar section */
+      h(Card, { accent: "#0077CC", style: { marginBottom: 12 } },
+        h("div", {
+          onClick: () => setOpenGrammar(!openGrammar),
+          style: { cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center" }
+        },
+          h("div", null,
+            h(Tag, { text: "文法確認メソッド", accent: "#0077CC" }),
+            h("div", { style: { fontSize: 15, fontWeight: 600, color: P.text, marginTop: 6 } }, "AIに採点させずに正解を知る方法")
+          ),
+          h("div", { style: { width: 28, height: 28, borderRadius: 8, background: openGrammar ? "#0077CC18" : P.bg, display: "flex", alignItems: "center", justifyContent: "center", color: openGrammar ? "#0077CC" : P.textMuted, fontSize: 16, fontWeight: 600 } },
+            openGrammar ? "−" : "+")
+        ),
+        openGrammar && h("div", { style: { marginTop: 14 } },
+          GRAMMAR_METHODS.map((m, i) =>
+            h("div", { key: i, style: { marginBottom: i < GRAMMAR_METHODS.length - 1 ? 12 : 0, paddingBottom: i < GRAMMAR_METHODS.length - 1 ? 12 : 0, borderBottom: i < GRAMMAR_METHODS.length - 1 ? `1px solid ${P.cardBorder}` : "none" } },
+              h("div", { style: { fontSize: 13, fontWeight: 600, color: P.text } }, m.title),
+              h("div", { style: { fontSize: 12, color: P.textSub, lineHeight: 1.7, marginTop: 4 } }, m.desc)
+            )
+          )
+        )
+      )
+    ),
+
+    /* ===== TRACK ===== */
+    tab === "track" && h("div", null,
+
+      h(Card, { style: { marginBottom: 16 }, accent: ac },
+        h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-end" } },
+          h("div", null,
+            h("div", { style: { fontSize: 11, color: P.textMuted, marginBottom: 4 } }, "累計セッション"),
+            h("div", { style: { fontSize: 36, fontWeight: 700, color: ac } }, totalDone()),
+            h("div", { style: { fontSize: 11, color: P.textMuted, marginTop: 4 } }, "/ " + (TOTAL_WEEKS * 14) + " セッション")
+          ),
+          h("div", { style: { textAlign: "right" } },
+            h("div", { style: { fontSize: 11, color: P.textMuted, marginBottom: 4 } }, "今週完了"),
+            h("div", { style: { fontSize: 28, fontWeight: 700, color: P.text } }, weekDone(week)),
+            h("div", { style: { fontSize: 11, color: P.textMuted, marginTop: 4 } }, "/ 14")
+          )
+        ),
+        h("div", { style: { background: P.cardBorder, borderRadius: 4, height: 6, marginTop: 14, overflow: "hidden" } },
+          h("div", { style: { background: ac, width: (totalDone() / (TOTAL_WEEKS * 14) * 100) + "%", height: "100%", borderRadius: 4, transition: "width 0.4s" } })
+        )
+      ),
+
+      h("div", { style: { fontSize: 12, fontWeight: 600, color: P.textSub, marginBottom: 10 } }, "28週間ヒートマップ"),
+      h("div", { style: { display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 5, marginBottom: 10 } },
+        Array.from({ length: TOTAL_WEEKS }, (_, i) => i + 1).map(w => {
+          const d = weekDone(w);
+          const ph = phaseForWeek(w);
+          const bg = d === 0 ? P.cardBorder : d < 5 ? ph.accent + "33" : d < 10 ? ph.accent + "77" : ph.accent;
+          const textCol = d >= 10 ? "#fff" : P.textMuted;
+          return h("button", {
+            key: w, onClick: () => { setWeek(w); setTab("today"); },
+            style: {
+              aspectRatio: "1", borderRadius: 8,
+              border: w === week ? `2px solid ${ph.accent}` : "1.5px solid transparent",
+              background: bg, color: textCol,
+              fontSize: 8, fontWeight: 600, cursor: "pointer",
+              display: "flex", alignItems: "center", justifyContent: "center",
+            }
+          }, "W" + w);
+        })
+      ),
+
+      h("div", { style: { display: "flex", gap: 6, marginTop: 4 } },
+        [[P.phase1, "Ph.1"],[P.phase2, "Ph.2"],[P.phase3, "Ph.3"]].map(([c, l]) =>
+          h("div", { key: l, style: { display: "flex", alignItems: "center", gap: 4 } },
+            h("div", { style: { width: 10, height: 10, borderRadius: 3, background: c } }),
+            h("div", { style: { fontSize: 10, color: P.textMuted } }, l)
+          )
+        ),
+        h("div", { style: { fontSize: 10, color: P.textMuted, marginLeft: "auto" } }, "タップで移動")
+      )
+    ),
+
+    /* ===== RESOURCES ===== */
+    tab === "res" && h("div", null,
+
+      RESOURCES.map((r, ri) =>
+        h(Card, { key: ri, accent: r.accent, style: { marginBottom: 12 } },
+          h("div", { style: { marginBottom: 12 } }, h(Tag, { text: r.cat, accent: r.accent })),
+          r.items.map(([name, desc], i) =>
+            h("div", { key: i, style: { marginBottom: i < r.items.length - 1 ? 12 : 0, paddingBottom: i < r.items.length - 1 ? 12 : 0, borderBottom: i < r.items.length - 1 ? `1px solid ${P.cardBorder}` : "none" } },
+              h("div", { style: { fontSize: 13, fontWeight: 600, color: P.text } }, name),
+              h("div", { style: { fontSize: 12, color: P.textSub, lineHeight: 1.6, marginTop: 3 } }, desc)
+            )
+          )
+        )
+      ),
+
+      h(Card, { style: { background: "#FFF5F5", border: "1px solid #FFD4D4" } },
+        h("div", { style: { fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", color: "#CC3333", textTransform: "uppercase", marginBottom: 10 } }, "🚫 禁止事項"),
+        [
+          "単語帳を買う（まさには合わない）",
+          "AIに英作文を添削させる（思考の筋トレを奪う）",
+          "新しい教材・勉強法への衝動買い（48時間ルール）",
+          "Challenges本番を疲労時・深夜にやる",
+        ].map((t, i) =>
+          h("div", { key: i, style: { display: "flex", gap: 8, marginBottom: 6 } },
+            h("div", { style: { color: "#CC3333", fontSize: 13, flexShrink: 0 } }, "×"),
+            h("div", { style: { fontSize: 12.5, color: P.textSub, lineHeight: 1.6 } }, t)
+          )
+        )
+      )
+    ),
+
+    /* Bottom nav */
+    h("div", { style: { position: "fixed", bottom: 0, left: 0, right: 0, background: P.navBg, borderTop: `1px solid ${P.navBorder}`, display: "flex", padding: "8px 8px calc(8px + env(safe-area-inset-bottom))", gap: 4 } },
+      tabs.map(([id, name]) =>
+        h("button", {
+          key: id, onClick: () => setTab(id),
+          style: {
+            flex: 1, padding: "10px 0", borderRadius: 12, border: "none",
+            background: tab === id ? ac + "18" : "transparent",
+            color: tab === id ? ac : P.textMuted,
+            fontSize: 12, fontWeight: tab === id ? 700 : 400, cursor: "pointer",
+          }
+        }, name)
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>
